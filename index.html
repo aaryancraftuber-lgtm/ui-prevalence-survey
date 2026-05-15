@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menopausal Health Questionnaire</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Gujarati:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #e0e7ff;
+            --secondary: #06b6d4;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Noto Sans Gujarati', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        .admin-corner {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1000;
+        }
+        .admin-btn {
+            background: var(--text);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow);
+            transition: all 0.2s;
+        }
+        .admin-btn:hover { background: #334155; transform: translateY(-1px); }
+        .lang-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .lang-screen .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+        }
+        .lang-screen .logo i { font-size: 36px; color: white; }
+        .lang-screen h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .lang-screen p {
+            color: var(--text-light);
+            margin-bottom: 40px;
+            font-size: 15px;
+        }
+        .lang-options {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .lang-card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 28px 36px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 160px;
+            text-align: center;
+        }
+        .lang-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .lang-card .flag { font-size: 40px; margin-bottom: 12px; }
+        .lang-card .name { font-size: 18px; font-weight: 600; color: var(--text); }
+        .lang-card .native { font-size: 14px; color: var(--text-light); margin-top: 4px; }
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--border);
+            z-index: 100;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.4s ease;
+            border-radius: 0 2px 2px 0;
+        }
+        .app-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            position: sticky;
+            top: 4px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .app-header .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .app-header .back-btn:hover { background: var(--bg); }
+        .app-header .step-info {
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 32px 24px;
+            margin: -20px -20px 24px -20px;
+            border-radius: 0 0 24px 24px;
+        }
+        .section-header h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+        .section-header p { opacity: 0.9; font-size: 14px; }
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title .icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 14px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .form-group label .required { color: var(--danger); margin-left: 2px; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: var(--card);
+            color: var(--text);
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+        .option-group { display: flex; flex-direction: column; gap: 8px; }
+        .option-item { position: relative; }
+        .option-item input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .option-item label {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .option-item label:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .option-item input:checked + label {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+        .option-item label::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .option-item input[type="checkbox"] + label::before { border-radius: 6px; }
+        .option-item input:checked + label::before {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+        .option-item input[type="radio"]:checked + label::after {
+            content: '';
+            position: absolute;
+            left: 21px;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+        }
+        .option-item input[type="checkbox"]:checked + label::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 19px;
+            font-size: 12px;
+            color: white;
+        }
+        .slider-container { padding: 8px 0; }
+        .slider-value {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .slider-value span { font-size: 14px; color: var(--text-light); font-weight: 400; }
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+        }
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding: 0 4px;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px -2px rgba(79, 70, 229, 0.3);
+        }
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover { background: #059669; }
+        .btn-sm { padding: 8px 16px; font-size: 13px; border-radius: 8px; }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: flex-end;
+        }
+        @media (max-width: 600px) {
+            .btn-group { flex-direction: column; }
+            .btn-group .btn { width: 100%; }
+        }
+        .success-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--success-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            animation: scaleIn 0.5s ease;
+        }
+        .success-icon i { font-size: 48px; color: var(--success); }
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        .success-screen h2 { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+        .success-screen p { color: var(--text-light); margin-bottom: 32px; max-width: 400px; }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--card);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .modal-header .icon-box {
+            width: 56px;
+            height: 56px;
+            background: var(--primary-light);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: var(--primary);
+            font-size: 24px;
+        }
+        .modal-header h3 { font-size: 20px; font-weight: 700; }
+        .modal-header p { color: var(--text-light); font-size: 14px; margin-top: 4px; }
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-light);
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .close-modal:hover { background: var(--bg); }
+        .admin-dashboard { display: none; min-height: 100vh; background: var(--bg); }
+        .admin-dashboard.active { display: block; }
+        .admin-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .admin-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-header h1 i { color: var(--primary); }
+        .admin-nav { display: flex; gap: 8px; }
+        .admin-body { padding: 24px; max-width: 1400px; margin: 0 auto; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .stat-card .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .stat-card .stat-icon.blue { background: var(--primary-light); color: var(--primary); }
+        .stat-card .stat-icon.green { background: var(--success-light); color: var(--success); }
+        .stat-card .stat-icon.red { background: var(--danger-light); color: var(--danger); }
+        .stat-card .stat-icon.orange { background: #fff7ed; color: var(--warning); }
+        .stat-card .stat-info .stat-value { font-size: 24px; font-weight: 700; color: var(--text); }
+        .stat-card .stat-info .stat-label { font-size: 13px; color: var(--text-light); }
+        .data-table-container {
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .table-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .table-header h3 { font-size: 16px; font-weight: 600; }
+        .search-box { position: relative; }
+        .search-box input {
+            padding: 10px 16px 10px 40px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            width: 260px;
+            transition: all 0.2s;
+        }
+        .search-box input:focus { outline: none; border-color: var(--primary); }
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th {
+            background: var(--bg);
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            vertical-align: top;
+        }
+        tr:hover td { background: var(--bg); }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-blue { background: var(--primary-light); color: var(--primary); }
+        .badge-green { background: var(--success-light); color: var(--success); }
+        .badge-red { background: var(--danger-light); color: var(--danger); }
+        .badge-gray { background: var(--bg); color: var(--text-light); }
+        .action-btns { display: flex; gap: 6px; }
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .action-btn.view { background: var(--primary-light); color: var(--primary); }
+        .action-btn.view:hover { background: var(--primary); color: white; }
+        .action-btn.delete { background: var(--danger-light); color: var(--danger); }
+        .action-btn.delete:hover { background: var(--danger); color: white; }
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state i { font-size: 48px; color: var(--border); margin-bottom: 16px; }
+        .empty-state h4 { color: var(--text-light); font-weight: 500; }
+        .detail-modal .modal { max-width: 700px; max-height: 90vh; overflow-y: auto; }
+        .detail-section { margin-bottom: 20px; }
+        .detail-section h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .detail-item {
+            background: var(--bg);
+            padding: 12px 16px;
+            border-radius: 10px;
+        }
+        .detail-item .label {
+            font-size: 11px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .detail-item .value { font-size: 14px; font-weight: 600; color: var(--text); }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        @media (max-width: 768px) {
+            .admin-body { padding: 16px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .search-box input { width: 100%; }
+            .table-header { flex-direction: column; align-items: stretch; }
+            .detail-grid { grid-template-columns: 1fr; }
+        }
+        .gujarati { font-family: 'Noto Sans Gujarati', 'Inter', sans-serif; }
+    </style>
+</head>
+<body>
+
+    <!-- Admin Corner Button -->
+    <div class="admin-corner">
+        <button class="admin-btn" onclick="openAdminLogin()">
+            <i class="fas fa-lock"></i>
+            <span id="adminBtnText">Admin</span>
+        </button>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal-overlay" id="adminLoginModal">
+        <div class="modal">
+            <button class="close-modal" onclick="closeAdminLogin()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <div class="icon-box"><i class="fas fa-shield-alt"></i></div>
+                <h3 id="loginTitle">Admin Login</h3>
+                <p id="loginSubtitle">Enter your credentials to access the dashboard</p>
+            </div>
+            <div class="form-group">
+                <label id="labelUsername">Username</label>
+                <input type="text" id="adminUsername" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label id="labelPassword">Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter password">
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 8px;" onclick="loginAdmin()" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> <span id="loginBtnText">Login</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard" id="adminDashboard">
+        <div class="admin-header">
+            <h1><i class="fas fa-chart-line"></i> <span id="dashTitle">Admin Dashboard</span></h1>
+            <div class="admin-nav">
+                <button class="btn btn-secondary btn-sm" onclick="exportData()">
+                    <i class="fas fa-download"></i> <span id="exportBtn">Export</span>
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">
+                    <i class="fas fa-sign-out-alt"></i> <span id="logoutBtn">Logout</span>
+                </button>
+            </div>
+        </div>
+        <div class="admin-body">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statTotal">0</div>
+                        <div class="stat-label" id="statTotalLabel">Total Responses</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statToday">0</div>
+                        <div class="stat-label" id="statTodayLabel">Today</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="fas fa-language"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statGuj">0</div>
+                        <div class="stat-label" id="statGujLabel">Gujarati</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="statHigh">0</div>
+                        <div class="stat-label" id="statHighLabel">High Risk</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 id="tableTitle">All Responses</h3>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search by name or ID..." onkeyup="filterTable()">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th id="thID">ID</th>
+                                <th id="thName">Name</th>
+                                <th id="thAge">Age</th>
+                                <th id="thBMI">BMI</th>
+                                <th id="thICIQ">ICIQ Score</th>
+                                <th id="thQUID">QUID Type</th>
+                                <th id="thQOL">QoL Score</th>
+                                <th id="thLang">Lang</th>
+                                <th id="thDate">Date</th>
+                                <th id="thAction">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="10" class="empty-state">
+                                    <i class="fas fa-inbox"></i>
+                                    <h4 id="emptyText">No responses yet</h4>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay detail-modal" id="detailModal">
+        <div class="modal">
+            <button class="close-modal" onclick="closeDetailModal()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <div class="icon-box"><i class="fas fa-file-medical"></i></div>
+                <h3 id="detailTitle">Response Details</h3>
+                <p id="detailSubtitle">Complete questionnaire response</p>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <!-- Language Selection Screen -->
+    <div class="lang-screen" id="langScreen">
+        <div class="logo"><i class="fas fa-heart-pulse"></i></div>
+        <h1 id="appTitle">Menopausal Health Questionnaire</h1>
+        <p id="appSubtitle">Select your preferred language to continue</p>
+        <div class="lang-options">
+            <div class="lang-card" onclick="selectLanguage('en')">
+                <div class="flag">🇬🇧</div>
+                <div class="name">English</div>
+                <div class="native">English</div>
+            </div>
+            <div class="lang-card" onclick="selectLanguage('gu')">
+                <div class="flag">🇮🇳</div>
+                <div class="name">Gujarati</div>
+                <div class="native">ગુજરાતી</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Questionnaire App -->
+    <div id="questionnaireApp" style="display: none;">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+        <div class="app-header">
+            <button class="back-btn" onclick="prevStep()" id="backBtn"><i class="fas fa-arrow-left"></i></button>
+            <div class="step-info" id="stepInfo">Step 1 of 5</div>
+            <div style="width: 40px;"></div>
+        </div>
+
+        <div class="container">
+            <!-- Section 0: Demographics -->
+            <div class="section active" id="section0">
+                <div class="section-header">
+                    <h2 id="sec0Title">Demographic & Menopausal Information</h2>
+                    <p id="sec0Desc">Please provide your basic information</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon"><i class="fas fa-id-card"></i></div>
+                        <span id="personalInfoTitle">Personal Information</span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label id="labelPID">Participant ID <span class="required">*</span></label>
+                            <input type="text" id="pid" placeholder="e.g., P001">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelName">Name / Initials <span class="required">*</span></label>
+                            <input type="text" id="name" placeholder="Enter name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label id="labelAge">Age <span class="required">*</span></label>
+                            <input type="number" id="age" placeholder="Years" min="18" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelMarital">Marital Status</label>
+                            <select id="marital">
+                                <option value="">-- Select --</option>
+                                <option value="single">Single</option>
+                                <option value="married">Married</option>
+                                <option value="divorced">Divorced</option>
+                                <option value="widowed">Widowed</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon"><i class="fas fa-ruler-combined"></i></div>
+                        <span id="bodyTitle">Body Measurements</span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label id="labelHeight">Height (cm)</label>
+                            <input type="number" id="height" placeholder="cm" oninput="calcBMI()">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelWeight">Weight (kg)</label>
+                            <input type="number" id="weight" placeholder="kg" oninput="calcBMI()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label id="labelBMI">BMI</label>
+                        <input type="text" id="bmi" placeholder="Auto-calculated" readonly style="background: var(--bg);">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon"><i class="fas fa-graduation-cap"></i></div>
+                        <span id="socialTitle">Social & Occupational</span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label id="labelEducation">Educational Status</label>
+                            <select id="education">
+                                <option value="">-- Select --</option>
+                                <option value="none">No formal education</option>
+                                <option value="primary">Primary</option>
+                                <option value="secondary">Secondary</option>
+                                <option value="graduate">Graduate</option>
+                                <option value="postgraduate">Postgraduate</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label id="labelOccupation">Occupation</label>
+                            <input type="text" id="occupation" placeholder="Enter occupation">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon"><i class="fas fa-baby"></i></div>
+                        <span id="obstetricTitle">Obstetric History</span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label id="labelDeliveries">Number of Deliveries</label>
+                            <input type="number" id="deliveries" placeholder="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelDeliveryType">Type of Delivery</label>
+                            <select id="deliveryType">
+                                <option value="">-- Select --</option>
+                                <option value="normal">Normal</option>
+                                <option value="caesarean">Caesarean</option>
+                                <option value="both">Both</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon"><i class="fas fa-female"></i></div>
+                        <span id="menopausalTitle">Menopausal Information</span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label id="labelMenopauseYears">Years Since Menopause</label>
+                            <input type="number" id="menopauseYears" placeholder="Years" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelHysterectomy">History of Hysterectomy</label>
+                            <select id="hysterectomy">
+                                <option value="">-- Select --</option>
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon"><i class="fas fa-notes-medical"></i></div>
+                        <span id="medicalTitle">Medical History</span>
+                    </div>
+                    <div class="form-group">
+                        <label id="labelComorbidities">Comorbidities</label>
+                        <div class="option-group">
+                            <div class="option-item">
+                                <input type="checkbox" id="com_diabetes" value="Diabetes">
+                                <label for="com_diabetes" id="lblDiabetes">Diabetes</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="com_hypertension" value="Hypertension">
+                                <label for="com_hypertension" id="lblHypertension">Hypertension</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="com_obesity" value="Obesity">
+                                <label for="com_obesity" id="lblObesity">Obesity</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="com_thyroid" value="Thyroid">
+                                <label for="com_thyroid" id="lblThyroid">Thyroid Disorder</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="com_other" value="Other">
+                                <label for="com_other" id="lblOther">Other</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label id="labelMedications">Current Medications</label>
+                        <textarea id="medications" rows="3" placeholder="List current medications..."></textarea>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="nextStep()">
+                        <span id="btnNext1">Next</span> <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section A: ICIQ-SF -->
+            <div class="section" id="sectionA">
+                <div class="section-header">
+                    <h2 id="secATitle">ICIQ-SF</h2>
+                    <p id="secADesc">International Consultation on Incontinence Questionnaire – Short Form</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q1</div>
+                        <span id="qA1">How often do you leak urine?</span>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-item">
+                            <input type="radio" name="iciq_freq" id="iciq_f0" value="0">
+                            <label for="iciq_f0" id="lblA1_0">Never</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="iciq_freq" id="iciq_f1" value="1">
+                            <label for="iciq_f1" id="lblA1_1">About once a week or less often</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="iciq_freq" id="iciq_f2" value="2">
+                            <label for="iciq_f2" id="lblA1_2">Two or three times a week</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="iciq_freq" id="iciq_f3" value="3">
+                            <label for="iciq_f3" id="lblA1_3">About once a day</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="iciq_freq" id="iciq_f4" value="4">
+                            <label for="iciq_f4" id="lblA1_4">Several times a day</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="iciq_freq" id="iciq_f5" value="5">
+                            <label for="iciq_f5" id="lblA1_5">All the time</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q2</div>
+                        <span id="qA2">How much urine do you usually leak?</span>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-item">
+                            <input type="radio" name="iciq_amount" id="iciq_a0" value="0">
+                            <label for="iciq_a0" id="lblA2_0">None</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="iciq_amount" id="iciq_a1" value="1">
+                            <label for="iciq_a1" id="lblA2_1">A small amount</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="iciq_amount" id="iciq_a2" value="2">
+                            <label for="iciq_a2" id="lblA2_2">A moderate amount</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="iciq_amount" id="iciq_a3" value="3">
+                            <label for="iciq_a3" id="lblA2_3">A large amount</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q3</div>
+                        <span id="qA3">Overall, how much does leaking urine interfere with your everyday life?</span>
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-value"><span id="iciqSliderVal">0</span><span>/10</span></div>
+                        <input type="range" id="iciq_q3" min="0" max="10" value="0" oninput="updateSlider('iciqSliderVal', this.value)">
+                        <div class="slider-labels">
+                            <span id="lblA3_0">Not at all</span>
+                            <span id="lblA3_10">A great deal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q4</div>
+                        <span id="qA4">When does urine leak? (Multiple answers allowed)</span>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-item">
+                            <input type="checkbox" id="iciq_w0" value="Never">
+                            <label for="iciq_w0" id="lblA4_0">Never</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="iciq_w1" value="Before reaching toilet">
+                            <label for="iciq_w1" id="lblA4_1">Leaks before reaching toilet</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="iciq_w2" value="Coughing or sneezing">
+                            <label for="iciq_w2" id="lblA4_2">Leaks when coughing or sneezing</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="iciq_w3" value="Asleep">
+                            <label for="iciq_w3" id="lblA4_3">Leaks when asleep</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="iciq_w4" value="Physical activity">
+                            <label for="iciq_w4" id="lblA4_4">Leaks during physical activity/exercise</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="iciq_w5" value="After urination">
+                            <label for="iciq_w5" id="lblA4_5">Leaks after urination and dressing</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="iciq_w6" value="Without reason">
+                            <label for="iciq_w6" id="lblA4_6">Leaks without obvious reason</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="checkbox" id="iciq_w7" value="All the time">
+                            <label for="iciq_w7" id="lblA4_7">Leaks all the time</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="prevStep()">
+                        <i class="fas fa-arrow-left"></i> <span id="btnBackA">Back</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="nextStep()">
+                        <span id="btnNextA">Next</span> <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section B: QUID -->
+            <div class="section" id="sectionB">
+                <div class="section-header">
+                    <h2 id="secBTitle">QUID</h2>
+                    <p id="secBDesc">Questionnaire for Urinary Incontinence Diagnosis</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title" style="color: var(--primary);">
+                        <i class="fas fa-compress-arrows-alt"></i>
+                        <span id="stressTitle">Stress Urinary Incontinence Items</span>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <div class="card-title">
+                            <div class="icon">Q1</div>
+                            <span id="qB1">Do you leak urine when you cough or sneeze?</span>
+                        </div>
+                        <div class="option-group">
+                            <div class="option-item">
+                                <input type="radio" name="quid_s1" id="quid_s1_0" value="0">
+                                <label for="quid_s1_0" id="lblB1_0">Never</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s1" id="quid_s1_1" value="1">
+                                <label for="quid_s1_1" id="lblB1_1">Rarely</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s1" id="quid_s1_2" value="2">
+                                <label for="quid_s1_2" id="lblB1_2">Sometimes</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s1" id="quid_s1_3" value="3">
+                                <label for="quid_s1_3" id="lblB1_3">Usually</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s1" id="quid_s1_4" value="4">
+                                <label for="quid_s1_4" id="lblB1_4">Always</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <div class="card-title">
+                            <div class="icon">Q2</div>
+                            <span id="qB2">Do you leak urine when bending down or lifting something up?</span>
+                        </div>
+                        <div class="option-group">
+                            <div class="option-item">
+                                <input type="radio" name="quid_s2" id="quid_s2_0" value="0">
+                                <label for="quid_s2_0" id="lblB2_0">Never</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s2" id="quid_s2_1" value="1">
+                                <label for="quid_s2_1" id="lblB2_1">Rarely</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s2" id="quid_s2_2" value="2">
+                                <label for="quid_s2_2" id="lblB2_2">Sometimes</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s2" id="quid_s2_3" value="3">
+                                <label for="quid_s2_3" id="lblB2_3">Usually</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s2" id="quid_s2_4" value="4">
+                                <label for="quid_s2_4" id="lblB2_4">Always</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card-title">
+                            <div class="icon">Q3</div>
+                            <span id="qB3">Do you leak urine when walking quickly, jogging, or exercising?</span>
+                        </div>
+                        <div class="option-group">
+                            <div class="option-item">
+                                <input type="radio" name="quid_s3" id="quid_s3_0" value="0">
+                                <label for="quid_s3_0" id="lblB3_0">Never</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s3" id="quid_s3_1" value="1">
+                                <label for="quid_s3_1" id="lblB3_1">Rarely</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s3" id="quid_s3_2" value="2">
+                                <label for="quid_s3_2" id="lblB3_2">Sometimes</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s3" id="quid_s3_3" value="3">
+                                <label for="quid_s3_3" id="lblB3_3">Usually</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_s3" id="quid_s3_4" value="4">
+                                <label for="quid_s3_4" id="lblB3_4">Always</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title" style="color: var(--secondary);">
+                        <i class="fas fa-bolt"></i>
+                        <span id="urgeTitle">Urge Urinary Incontinence Items</span>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <div class="card-title">
+                            <div class="icon">Q4</div>
+                            <span id="qB4">Do you experience a strong urge to urinate and leak before reaching the toilet?</span>
+                        </div>
+                        <div class="option-group">
+                            <div class="option-item">
+                                <input type="radio" name="quid_u1" id="quid_u1_0" value="0">
+                                <label for="quid_u1_0" id="lblB4_0">Never</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u1" id="quid_u1_1" value="1">
+                                <label for="quid_u1_1" id="lblB4_1">Rarely</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u1" id="quid_u1_2" value="2">
+                                <label for="quid_u1_2" id="lblB4_2">Sometimes</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u1" id="quid_u1_3" value="3">
+                                <label for="quid_u1_3" id="lblB4_3">Usually</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u1" id="quid_u1_4" value="4">
+                                <label for="quid_u1_4" id="lblB4_4">Always</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <div class="card-title">
+                            <div class="icon">Q5</div>
+                            <span id="qB5">Do you leak urine because you cannot wait to empty your bladder?</span>
+                        </div>
+                        <div class="option-group">
+                            <div class="option-item">
+                                <input type="radio" name="quid_u2" id="quid_u2_0" value="0">
+                                <label for="quid_u2_0" id="lblB5_0">Never</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u2" id="quid_u2_1" value="1">
+                                <label for="quid_u2_1" id="lblB5_1">Rarely</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u2" id="quid_u2_2" value="2">
+                                <label for="quid_u2_2" id="lblB5_2">Sometimes</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u2" id="quid_u2_3" value="3">
+                                <label for="quid_u2_3" id="lblB5_3">Usually</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u2" id="quid_u2_4" value="4">
+                                <label for="quid_u2_4" id="lblB5_4">Always</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card-title">
+                            <div class="icon">Q6</div>
+                            <span id="qB6">Do you leak urine when you suddenly feel the need to urinate?</span>
+                        </div>
+                        <div class="option-group">
+                            <div class="option-item">
+                                <input type="radio" name="quid_u3" id="quid_u3_0" value="0">
+                                <label for="quid_u3_0" id="lblB6_0">Never</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u3" id="quid_u3_1" value="1">
+                                <label for="quid_u3_1" id="lblB6_1">Rarely</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u3" id="quid_u3_2" value="2">
+                                <label for="quid_u3_2" id="lblB6_2">Sometimes</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u3" id="quid_u3_3" value="3">
+                                <label for="quid_u3_3" id="lblB6_3">Usually</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="quid_u3" id="quid_u3_4" value="4">
+                                <label for="quid_u3_4" id="lblB6_4">Always</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="prevStep()">
+                        <i class="fas fa-arrow-left"></i> <span id="btnBackB">Back</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="nextStep()">
+                        <span id="btnNextB">Next</span> <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section C: QoL -->
+            <div class="section" id="sectionC">
+                <div class="section-header">
+                    <h2 id="secCTitle">Quality of Life</h2>
+                    <p id="secCDesc">Quality of Life & Functional Limitation Assessment</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q1</div>
+                        <span id="qC1">Do urinary symptoms affect your social activities?</span>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-item">
+                            <input type="radio" name="qol_1" id="qol1_0" value="0">
+                            <label for="qol1_0" id="lblC1_0">Not at all</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_1" id="qol1_1" value="1">
+                            <label for="qol1_1" id="lblC1_1">Mildly</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_1" id="qol1_2" value="2">
+                            <label for="qol1_2" id="lblC1_2">Moderately</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_1" id="qol1_3" value="3">
+                            <label for="qol1_3" id="lblC1_3">Severely</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q2</div>
+                        <span id="qC2">Do urinary symptoms affect your emotional well-being?</span>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-item">
+                            <input type="radio" name="qol_2" id="qol2_0" value="0">
+                            <label for="qol2_0" id="lblC2_0">Not at all</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_2" id="qol2_1" value="1">
+                            <label for="qol2_1" id="lblC2_1">Mildly</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_2" id="qol2_2" value="2">
+                            <label for="qol2_2" id="lblC2_2">Moderately</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_2" id="qol2_3" value="3">
+                            <label for="qol2_3" id="lblC2_3">Severely</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q3</div>
+                        <span id="qC3">Do urinary symptoms disturb your sleep?</span>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-item">
+                            <input type="radio" name="qol_3" id="qol3_0" value="0">
+                            <label for="qol3_0" id="lblC3_0">Not at all</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_3" id="qol3_1" value="1">
+                            <label for="qol3_1" id="lblC3_1">Mildly</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_3" id="qol3_2" value="2">
+                            <label for="qol3_2" id="lblC3_2">Moderately</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_3" id="qol3_3" value="3">
+                            <label for="qol3_3" id="lblC3_3">Severely</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q4</div>
+                        <span id="qC4">Do urinary symptoms affect physical activity or exercise?</span>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-item">
+                            <input type="radio" name="qol_4" id="qol4_0" value="0">
+                            <label for="qol4_0" id="lblC4_0">Not at all</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_4" id="qol4_1" value="1">
+                            <label for="qol4_1" id="lblC4_1">Mildly</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_4" id="qol4_2" value="2">
+                            <label for="qol4_2" id="lblC4_2">Moderately</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_4" id="qol4_3" value="3">
+                            <label for="qol4_3" id="lblC4_3">Severely</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <div class="icon">Q5</div>
+                        <span id="qC5">Do you avoid travelling because of urinary symptoms?</span>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-item">
+                            <input type="radio" name="qol_5" id="qol5_0" value="0">
+                            <label for="qol5_0" id="lblC5_0">Not at all</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_5" id="qol5_1" value="1">
+                            <label for="qol5_1" id="lblC5_1">Mildly</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_5" id="qol5_2" value="2">
+                            <label for="qol5_2" id="lblC5_2">Moderately</label>
+                        </div>
+                        <div class="option-item">
+                            <input type="radio" name="qol_5" id="qol5_3" value="3">
+                            <label for="qol5_3" id="lblC5_3">Severely</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="prevStep()">
+                        <i class="fas fa-arrow-left"></i> <span id="btnBackC">Back</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="submitForm()">
+                        <span id="btnSubmit">Submit</span> <i class="fas fa-check"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div class="success-screen" id="successScreen" style="display: none;">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h2 id="successTitle">Thank You!</h2>
+        <p id="successMsg">Your questionnaire has been submitted successfully.</p>
+        <button class="btn btn-primary" onclick="resetApp()">
+            <i class="fas fa-redo"></i> <span id="btnNew">Submit Another Response</span>
+        </button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==================== DATA & STATE ====================
+        let currentLang = 'en';
+        let currentStep = 0;
+        const totalSteps = 4;
+        let responses = JSON.parse(localStorage.getItem('questionnaire_responses') || '[]');
+        let isAdminLoggedIn = false;
+
+        const translations = {
+            en: {
+                appTitle: "Menopausal Health Questionnaire",
+                appSubtitle: "Select your preferred language to continue",
+                adminBtn: "Admin",
+                loginTitle: "Admin Login",
+                loginSubtitle: "Enter your credentials to access the dashboard",
+                labelUsername: "Username",
+                labelPassword: "Password",
+                loginBtnText: "Login",
+                dashTitle: "Admin Dashboard",
+                exportBtn: "Export",
+                logoutBtn: "Logout",
+                statTotalLabel: "Total Responses",
+                statTodayLabel: "Today",
+                statGujLabel: "Gujarati",
+                statHighLabel: "High Risk",
+                tableTitle: "All Responses",
+                emptyText: "No responses yet",
+                thID: "ID",
+                thName: "Name",
+                thAge: "Age",
+                thBMI: "BMI",
+                thICIQ: "ICIQ Score",
+                thQUID: "QUID Type",
+                thQOL: "QoL Score",
+                thLang: "Lang",
+                thDate: "Date",
+                thAction: "Action",
+                detailTitle: "Response Details",
+                detailSubtitle: "Complete questionnaire response",
+                sec0Title: "Demographic & Menopausal Information",
+                sec0Desc: "Please provide your basic information",
+                personalInfoTitle: "Personal Information",
+                labelPID: "Participant ID",
+                labelName: "Name / Initials",
+                labelAge: "Age",
+                labelMarital: "Marital Status",
+                bodyTitle: "Body Measurements",
+                labelHeight: "Height (cm)",
+                labelWeight: "Weight (kg)",
+                labelBMI: "BMI",
+                socialTitle: "Social & Occupational",
+                labelEducation: "Educational Status",
+                labelOccupation: "Occupation",
+                obstetricTitle: "Obstetric History",
+                labelDeliveries: "Number of Deliveries",
+                labelDeliveryType: "Type of Delivery",
+                menopausalTitle: "Menopausal Information",
+                labelMenopauseYears: "Years Since Menopause",
+                labelHysterectomy: "History of Hysterectomy",
+                medicalTitle: "Medical History",
+                labelComorbidities: "Comorbidities",
+                lblDiabetes: "Diabetes",
+                lblHypertension: "Hypertension",
+                lblObesity: "Obesity",
+                lblThyroid: "Thyroid Disorder",
+                lblOther: "Other",
+                labelMedications: "Current Medications",
+                btnNext1: "Next",
+                secATitle: "ICIQ-SF",
+                secADesc: "International Consultation on Incontinence Questionnaire – Short Form",
+                qA1: "How often do you leak urine?",
+                lblA1_0: "Never",
+                lblA1_1: "About once a week or less often",
+                lblA1_2: "Two or three times a week",
+                lblA1_3: "About once a day",
+                lblA1_4: "Several times a day",
+                lblA1_5: "All the time",
+                qA2: "How much urine do you usually leak?",
+                lblA2_0: "None",
+                lblA2_1: "A small amount",
+                lblA2_2: "A moderate amount",
+                lblA2_3: "A large amount",
+                qA3: "Overall, how much does leaking urine interfere with your everyday life?",
+                lblA3_0: "Not at all",
+                lblA3_10: "A great deal",
+                qA4: "When does urine leak? (Multiple answers allowed)",
+                lblA4_0: "Never",
+                lblA4_1: "Leaks before reaching toilet",
+                lblA4_2: "Leaks when coughing or sneezing",
+                lblA4_3: "Leaks when asleep",
+                lblA4_4: "Leaks during physical activity/exercise",
+                lblA4_5: "Leaks after urination and dressing",
+                lblA4_6: "Leaks without obvious reason",
+                lblA4_7: "Leaks all the time",
+                btnBackA: "Back",
+                btnNextA: "Next",
+                secBTitle: "QUID",
+                secBDesc: "Questionnaire for Urinary Incontinence Diagnosis",
+                stressTitle: "Stress Urinary Incontinence Items",
+                qB1: "Do you leak urine when you cough or sneeze?",
+                lblB1_0: "Never", lblB1_1: "Rarely", lblB1_2: "Sometimes", lblB1_3: "Usually", lblB1_4: "Always",
+                qB2: "Do you leak urine when bending down or lifting something up?",
+                lblB2_0: "Never", lblB2_1: "Rarely", lblB2_2: "Sometimes", lblB2_3: "Usually", lblB2_4: "Always",
+                qB3: "Do you leak urine when walking quickly, jogging, or exercising?",
+                lblB3_0: "Never", lblB3_1: "Rarely", lblB3_2: "Sometimes", lblB3_3: "Usually", lblB3_4: "Always",
+                urgeTitle: "Urge Urinary Incontinence Items",
+                qB4: "Do you experience a strong urge to urinate and leak before reaching the toilet?",
+                lblB4_0: "Never", lblB4_1: "Rarely", lblB4_2: "Sometimes", lblB4_3: "Usually", lblB4_4: "Always",
+                qB5: "Do you leak urine because you cannot wait to empty your bladder?",
+                lblB5_0: "Never", lblB5_1: "Rarely", lblB5_2: "Sometimes", lblB5_3: "Usually", lblB5_4: "Always",
+                qB6: "Do you leak urine when you suddenly feel the need to urinate?",
+                lblB6_0: "Never", lblB6_1: "Rarely", lblB6_2: "Sometimes", lblB6_3: "Usually", lblB6_4: "Always",
+                btnBackB: "Back",
+                btnNextB: "Next",
+                secCTitle: "Quality of Life",
+                secCDesc: "Quality of Life & Functional Limitation Assessment",
+                qC1: "Do urinary symptoms affect your social activities?",
+                lblC1_0: "Not at all", lblC1_1: "Mildly", lblC1_2: "Moderately", lblC1_3: "Severely",
+                qC2: "Do urinary symptoms affect your emotional well-being?",
+                lblC2_0: "Not at all", lblC2_1: "Mildly", lblC2_2: "Moderately", lblC2_3: "Severely",
+                qC3: "Do urinary symptoms disturb your sleep?",
+                lblC3_0: "Not at all", lblC3_1: "Mildly", lblC3_2: "Moderately", lblC3_3: "Severely",
+                qC4: "Do urinary symptoms affect physical activity or exercise?",
+                lblC4_0: "Not at all", lblC4_1: "Mildly", lblC4_2: "Moderately", lblC4_3: "Severely",
+                qC5: "Do you avoid travelling because of urinary symptoms?",
+                lblC5_0: "Not at all", lblC5_1: "Mildly", lblC5_2: "Moderately", lblC5_3: "Severely",
+                btnBackC: "Back",
+                btnSubmit: "Submit",
+                successTitle: "Thank You!",
+                successMsg: "Your questionnaire has been submitted successfully.",
+                btnNew: "Submit Another Response",
+                stepText: "Step {0} of {1}",
+                validationRequired: "Please fill in all required fields",
+                loginError: "Invalid username or password",
+                deleteConfirm: "Are you sure you want to delete this entry?",
+                deleted: "Entry deleted successfully",
+                exported: "Data exported successfully",
+                none: "None",
+                single: "Single",
+                married: "Married",
+                divorced: "Divorced",
+                widowed: "Widowed",
+                noFormal: "No formal education",
+                primary: "Primary",
+                secondary: "Secondary",
+                graduate: "Graduate",
+                postgraduate: "Postgraduate",
+                normal: "Normal",
+                caesarean: "Caesarean",
+                both: "Both",
+                yes: "Yes",
+                no: "No"
+            },
+            gu: {
+                appTitle: "રજોનિવૃત્તિ સ્વાસ્થ્ય પ્રશ્નાવલી",
+                appSubtitle: "ચાલુ રાખવા માટે તમારી પસંદગીની ભાષા પસંદ કરો",
+                adminBtn: "એડમિન",
+                loginTitle: "એડમિન લોગિન",
+                loginSubtitle: "ડેશબોર્ડ ઍક્સેસ કરવા માટે તમારા ઓળખપત્ર દાખલ કરો",
+                labelUsername: "વપરાશકર્તાનામ",
+                labelPassword: "પાસવર્ડ",
+                loginBtnText: "લોગિન",
+                dashTitle: "એડમિન ડેશબોર્ડ",
+                exportBtn: "એક્સપોર્ટ",
+                logoutBtn: "લોગઆઉટ",
+                statTotalLabel: "કુલ પ્રતિસાદ",
+                statTodayLabel: "આજે",
+                statGujLabel: "ગુજરાતી",
+                statHighLabel: "ઉચ્ચ જોખમ",
+                tableTitle: "બધા પ્રતિસાદ",
+                emptyText: "હજુ સુધી કોઈ પ્રતિસાદ નથી",
+                thID: "આઈડી",
+                thName: "નામ",
+                thAge: "ઉંમર",
+                thBMI: "BMI",
+                thICIQ: "ICIQ સ્કોર",
+                thQUID: "QUID પ્રકાર",
+                thQOL: "QoL સ્કોર",
+                thLang: "ભાષા",
+                thDate: "તારીખ",
+                thAction: "ક્રિયા",
+                detailTitle: "પ્રતિસાદ વિગતો",
+                detailSubtitle: "સંપૂર્ણ પ્રશ્નાવલી પ્રતિસાદ",
+                sec0Title: "જનસાંખ્યિક અને રજોનિવૃત્તિ માહિતી",
+                sec0Desc: "કૃપા કરીને તમારી મૂળભૂત માહિતી આપો",
+                personalInfoTitle: "વ્યક્તિગત માહિતી",
+                labelPID: "સહભાગી આઈડી",
+                labelName: "નામ / ઈનિશિયલ્સ",
+                labelAge: "ઉંમર",
+                labelMarital: "વૈવાહિક સ્થિતિ",
+                bodyTitle: "શરીરના માપ",
+                labelHeight: "ઊંચાઈ (સેમી)",
+                labelWeight: "વજન (કિ.ગ્રા.)",
+                labelBMI: "BMI",
+                socialTitle: "સામાજિક અને વ્યવસાયિક",
+                labelEducation: "શૈક્ષણિક સ્થિતિ",
+                labelOccupation: "વ્યવસાય",
+                obstetricTitle: "પ્રસૂતિ ઇતિહાસ",
+                labelDeliveries: "પ્રસૂતિની સંખ્યા",
+                labelDeliveryType: "પ્રસૂતિનો પ્રકાર",
+                menopausalTitle: "રજોનિવૃત્તિ માહિતી",
+                labelMenopauseYears: "રજોનિવૃત્તિ પછીના વર્ષો",
+                labelHysterectomy: "હિસ્ટરેક્ટોમીનો ઇતિહાસ",
+                medicalTitle: "તબીબી ઇતિહાસ",
+                labelComorbidities: "સહરોગો",
+                lblDiabetes: "ડાયાબિટીસ",
+                lblHypertension: "ઉચ્ચ રક્તદબાણ",
+                lblObesity: "ધાતુપુષ્ટતા",
+                lblThyroid: "થાયરોઇડ વિકાર",
+                lblOther: "અન્ય",
+                labelMedications: "વર્તમાન દવાઓ",
+                btnNext1: "આગળ",
+                secATitle: "ICIQ-SF",
+                secADesc: "ઇન્કોન્ટિનન્સ પર આંતરરાષ્ટ્રીય સલાહ પ્રશ્નાવલી – ટૂંક સ્વરૂપ",
+                qA1: "તમે કેટલી વાર પેશાબ લીક કરો છો?",
+                lblA1_0: "ક્યારેય નહીં",
+                lblA1_1: "લગભગ અઠવાડિયામાં એકવાર અથવા ઓછી વાર",
+                lblA1_2: "અઠવાડિયામાં બે અથવા ત્રણ વાર",
+                lblA1_3: "લગભગ રોજ એકવાર",
+                lblA1_4: "દિવસમાં કેટલીક વાર",
+                lblA1_5: "આખો સમય",
+                qA2: "તમે સામાન્ય રીતે કેટલો પેશાબ લીક કરો છો?",
+                lblA2_0: "કંઈ નહીં",
+                lblA2_1: "થોડો પ્રમાણ",
+                lblA2_2: "મધ્યમ પ્રમાણ",
+                lblA2_3: "મોટો પ્રમાણ",
+                qA3: "એકંદરે, પેશાબ લીક થવું તમારા રોજિંદા જીવનમાં કેટલું દખલ કરે છે?",
+                lblA3_0: "બિલકુલ નહીં",
+                lblA3_10: "ઘણું બધું",
+                qA4: "પેશાબ ક્યારે લીક થાય છે? (બહુવિધ જવાબો મંજૂર)",
+                lblA4_0: "ક્યારેય નહીં",
+                lblA4_1: "શૌચાલય પહોંચતા પહેલાં લીક થાય છે",
+                lblA4_2: "ઉધરસ અથવા છીંક આવે ત્યારે લીક થાય છે",
+                lblA4_3: "સૂતા સમયે લીક થાય છે",
+                lblA4_4: "શારીરિક પ્રવૃત્તિ/વ્યાયામ દરમિયાન લીક થાય છે",
+                lblA4_5: "પેશાબ કર્યા પછી અને કપડાં પહેર્યા પછી લીક થાય છે",
+                lblA4_6: "કોઈ સ્પષ્ટ કારણ વિના લીક થાય છે",
+                lblA4_7: "આખો સમય લીક થાય છે",
+                btnBackA: "પાછળ",
+                btnNextA: "આગળ",
+                secBTitle: "QUID",
+                secBDesc: "પેશાબ અનિયંત્રણ નિદાન માટેની પ્રશ્નાવલી",
+                stressTitle: "તણાવ પેશાબ અનિયંત્રણ વસ્તુઓ",
+                qB1: "શું તમે ઉધરસ અથવા છીંક આવે ત્યારે પેશાબ લીક કરો છો?",
+                lblB1_0: "ક્યારેય નહીં", lblB1_1: "વિરલ", lblB1_2: "ક્યારેક", lblB1_3: "સામાન્ય્ય", lblB1_4: "હમેશા",
+                qB2: "શું તમે નમો અથવા કંઈક ઊંચકો ત્યારે પેશાબ લીક કરો છો?",
+                lblB2_0: "ક્યારેય નહીં", lblB2_1: "વિરલ", lblB2_2: "ક્યારેક", lblB2_3: "સામાન્ય્ય", lblB2_4: "હમેશા",
+                qB3: "શું તમે ઝડપથી ચાલો, દોડો અથવા વ્યાયામ કરો ત્યારે પેશાબ લીક કરો છો?",
+                lblB3_0: "ક્યારેય નહીં", lblB3_1: "વિરલ", lblB3_2: "ક્યારેક", lblB3_3: "સામાન્ય્ય", lblB3_4: "હમેશા",
+                urgeTitle: "તાત્કાલિક પેશાબ અનિયંત્રણ વસ્તુઓ",
+                qB4: "શું તમને પેશાબ કરવાની તીવ્ર ઇચ્છા અનુભવ થાય છે અને શૌચાલય પહોંચતા પહેલાં લીક થાય છે?",
+                lblB4_0: "ક્યારેય નહીં", lblB4_1: "વિરલ", lblB4_2: "ક્યારેક", lblB4_3: "સામાન્ય્ય", lblB4_4: "હમેશા",
+                qB5: "શું તમે તમારો મૂત્રાશય ખાલી કરવા રાહ ન જોઈ શકો તેથી પેશાબ લીક થાય છે?",
+                lblB5_0: "ક્યારેય નહીં", lblB5_1: "વિરલ", lblB5_2: "ક્યારેક", lblB5_3: "સામાન્ય્ય", lblB5_4: "હમેશા",
+                qB6: "શું તમે અચાનક પેશાબ કરવાની જરૂરિયાત અનુભવો ત્યારે પેશાબ લીક થાય છે?",
+                lblB6_0: "ક્યારેય નહીં", lblB6_1: "વિરલ", lblB6_2: "ક્યારેક", lblB6_3: "સામાન્ય્ય", lblB6_4: "હમેશા",
+                btnBackB: "પાછળ",
+                btnNextB: "આગળ",
+                secCTitle: "જીવનની ગુણવત્તા",
+                secCDesc: "જીવનની ગુણવત્તા અને કાર્યાત્મક મર્યાદા મૂલ્યાંકન",
+                qC1: "શું પેશાબના લક્ષણો તમારી સામાજિક પ્રવૃત્તિઓને અસર કરે છે?",
+                lblC1_0: "બિલકુલ નહીં", lblC1_1: "હલકું", lblC1_2: "મધ્યમ", lblC1_3: "ગંભીર",
+                qC2: "શું પેશાબના લક્ષણો તમારી ભાવનાત્મક સુખાકારીને અસર કરે છે?",
+                lblC2_0: "બિલકુલ નહીં", lblC2_1: "હલકું", lblC2_2: "મધ્યમ", lblC2_3: "ગંભીર",
+                qC3: "શું પેશાબના લક્ષણો તમારી ઊંઘ ખરાબ કરે છે?",
+                lblC3_0: "બિલકુલ નહીં", lblC3_1: "હલકું", lblC3_2: "મધ્યમ", lblC3_3: "ગંભીર",
+                qC4: "શું પેશાબના લક્ષણો શારીરિક પ્રવૃત્તિ અથવા વ્યાયામને અસર કરે છે?",
+                lblC4_0: "બિલકુલ નહીં", lblC4_1: "હલકું", lblC4_2: "મધ્યમ", lblC4_3: "ગંભીર",
+                qC5: "શું તમે પેશાબના લક્ષણોને કારણે પ્રવાસ કરવાથી બચો છો?",
+                lblC5_0: "બિલકુલ નહીં", lblC5_1: "હલકું", lblC5_2: "મધ્યમ", lblC5_3: "ગંભીર",
+                btnBackC: "પાછળ",
+                btnSubmit: "સબમિટ કરો",
+                successTitle: "આભાર!",
+                successMsg: "તમારી પ્રશ્નાવલી સફળતાપૂર્વક સબમિટ થઈ ગઈ છે.",
+                btnNew: "બીજો પ્રતિસાદ સબમિટ કરો",
+                stepText: "પગલું {0} / {1}",
+                validationRequired: "કૃપા કરીને બધી જરૂરી ફીલ્ડ ભરો",
+                loginError: "અમાન્ય વપરાશકર્તાનામ અથવા પાસવર્ડ",
+                deleteConfirm: "શું તમે ખરેખર આ એન્ટ્રી કાઢી નાખવા માંગો છો?",
+                deleted: "એન્ટ્રી સફળતાપૂર્વક કાઢી નાખવામાં આવી",
+                exported: "ડેટા સફળતાપૂર્વક એક્સપોર્ટ થયો",
+                none: "કંઈ નહીં",
+                single: "એકલું",
+                married: "પરણિત",
+                divorced: "છૂટાછેડા થયેલ",
+                widowed: "વિધવા",
+                noFormal: "કોઈ ઔપચારિક શિક્ષણ નથી",
+                primary: "પ્રાથમિક",
+                secondary: "માધ્યમિક",
+                graduate: "સ્નાતક",
+                postgraduate: "સ્નાતકોત્તર",
+                normal: "સામાન્ય",
+                caesarean: "સિઝેરિયન",
+                both: "બંને",
+                yes: "હા",
+                no: "ના"
+            }
+        };
+
+        // ==================== LANGUAGE ====================
+        function selectLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('langScreen').style.display = 'none';
+            document.getElementById('questionnaireApp').style.display = 'block';
+            applyTranslations();
+            updateProgress();
+        }
+
+        function applyTranslations() {
+            const t = translations[currentLang];
+            const ids = Object.keys(t);
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        if (el.placeholder) el.placeholder = t[id];
+                    } else {
+                        el.textContent = t[id];
+                    }
+                }
+            });
+
+            // Update select options
+            const selects = {
+                marital: { '': '-- Select --', single: t.single, married: t.married, divorced: t.divorced, widowed: t.widowed },
+                education: { '': '-- Select --', none: t.noFormal, primary: t.primary, secondary: t.secondary, graduate: t.graduate, postgraduate: t.postgraduate },
+                deliveryType: { '': '-- Select --', normal: t.normal, caesarean: t.caesarean, both: t.both },
+                hysterectomy: { '': '-- Select --', yes: t.yes, no: t.no }
+            };
+
+            Object.keys(selects).forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (sel) {
+                    const currentVal = sel.value;
+                    sel.innerHTML = '';
+                    Object.keys(selects[selId]).forEach(val => {
+                        const opt = document.createElement('option');
+                        opt.value = val;
+                        opt.textContent = selects[selId][val];
+                        sel.appendChild(opt);
+                    });
+                    sel.value = currentVal;
+                }
+            });
+
+            // Update step info
+            document.getElementById('stepInfo').textContent = t.stepText.replace('{0}', currentStep + 1).replace('{1}', totalSteps + 1);
+
+            // Apply Gujarati font class
+            if (currentLang === 'gu') {
+                document.body.classList.add('gujarati');
+            } else {
+                document.body.classList.remove('gujarati');
+            }
+        }
+
+        // ==================== NAVIGATION ====================
+        function updateProgress() {
+            const pct = ((currentStep + 1) / (totalSteps + 1)) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+            const t = translations[currentLang];
+            document.getElementById('stepInfo').textContent = t.stepText.replace('{0}', currentStep + 1).replace('{1}', totalSteps + 1);
+        }
+
+        function showSection(index) {
+            document.querySelectorAll('.section').forEach((sec, i) => {
+                sec.classList.toggle('active', i === index);
+            });
+            currentStep = index;
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextStep() {
+            if (currentStep === 0 && !validateDemographics()) return;
+            if (currentStep < totalSteps) {
+                showSection(currentStep + 1);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                showSection(currentStep - 1);
+            }
+        }
+
+        function validateDemographics() {
+            const pid = document.getElementById('pid').value.trim();
+            const name = document.getElementById('name').value.trim();
+            const age = document.getElementById('age').value.trim();
+            if (!pid || !name || !age) {
+                showToast(translations[currentLang].validationRequired, 'error');
+                return false;
+            }
+            return true;
+        }
+
+        // ==================== BMI CALCULATION ====================
+        function calcBMI() {
+            const h = parseFloat(document.getElementById('height').value);
+            const w = parseFloat(document.getElementById('weight').value);
+            if (h > 0 && w > 0) {
+                const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+                document.getElementById('bmi').value = bmi;
+            }
+        }
+
+        function updateSlider(id, val) {
+            document.getElementById(id).textContent = val;
+        }
+
+        // ==================== SUBMIT ====================
+        function submitForm() {
+            const data = collectData();
+            data.id = Date.now().toString(36).toUpperCase();
+            data.timestamp = new Date().toISOString();
+            data.language = currentLang;
+            responses.push(data);
+            localStorage.setItem('questionnaire_responses', JSON.stringify(responses));
+
+            document.getElementById('questionnaireApp').style.display = 'none';
+            document.getElementById('successScreen').style.display = 'flex';
+        }
+
+        function collectData() {
+            const comorbidities = [];
+            ['com_diabetes', 'com_hypertension', 'com_obesity', 'com_thyroid', 'com_other'].forEach(id => {
+                if (document.getElementById(id).checked) comorbidities.push(document.getElementById(id).value);
+            });
+
+            const iciqWhen = [];
+            for (let i = 0; i <= 7; i++) {
+                const cb = document.getElementById('iciq_w' + i);
+                if (cb && cb.checked) iciqWhen.push(cb.value);
+            }
+
+            const getRadio = (name) => {
+                const el = document.querySelector('input[name="' + name + '"]:checked');
+                return el ? parseInt(el.value) : 0;
+            };
+
+            const getRadioVal = (name) => {
+                const el = document.querySelector('input[name="' + name + '"]:checked');
+                return el ? el.value : '';
+            };
+
+            return {
+                pid: document.getElementById('pid').value,
+                name: document.getElementById('name').value,
+                age: parseInt(document.getElementById('age').value) || 0,
+                marital: document.getElementById('marital').value,
+                height: parseFloat(document.getElementById('height').value) || 0,
+                weight: parseFloat(document.getElementById('weight').value) || 0,
+                bmi: parseFloat(document.getElementById('bmi').value) || 0,
+                education: document.getElementById('education').value,
+                occupation: document.getElementById('occupation').value,
+                deliveries: parseInt(document.getElementById('deliveries').value) || 0,
+                deliveryType: document.getElementById('deliveryType').value,
+                menopauseYears: parseInt(document.getElementById('menopauseYears').value) || 0,
+                hysterectomy: document.getElementById('hysterectomy').value,
+                comorbidities: comorbidities,
+                medications: document.getElementById('medications').value,
+                iciq_freq: getRadio('iciq_freq'),
+                iciq_amount: getRadio('iciq_amount'),
+                iciq_q3: parseInt(document.getElementById('iciq_q3').value) || 0,
+                iciq_when: iciqWhen,
+                quid_s1: getRadio('quid_s1'),
+                quid_s2: getRadio('quid_s2'),
+                quid_s3: getRadio('quid_s3'),
+                quid_u1: getRadio('quid_u1'),
+                quid_u2: getRadio('quid_u2'),
+                quid_u3: getRadio('quid_u3'),
+                qol_1: getRadio('qol_1'),
+                qol_2: getRadio('qol_2'),
+                qol_3: getRadio('qol_3'),
+                qol_4: getRadio('qol_4'),
+                qol_5: getRadio('qol_5')
+            };
+        }
+
+        function resetApp() {
+            // Clear form
+            document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => el.value = '');
+            document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => el.checked = false);
+            document.querySelectorAll('select').forEach(el => el.value = '');
+            document.getElementById('iciq_q3').value = 0;
+            document.getElementById('iciqSliderVal').textContent = '0';
+
+            currentStep = 0;
+            showSection(0);
+            document.getElementById('successScreen').style.display = 'none';
+            document.getElementById('langScreen').style.display = 'flex';
+            document.getElementById('questionnaireApp').style.display = 'none';
+        }
+
+        // ==================== ADMIN ====================
+        function openAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('active');
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminUsername').focus();
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.remove('active');
+        }
+
+        function loginAdmin() {
+            const u = document.getElementById('adminUsername').value.trim();
+            const p = document.getElementById('adminPassword').value;
+            if (u === 'synopsis' && p === 'Anand@2026') {
+                isAdminLoggedIn = true;
+                closeAdminLogin();
+                document.getElementById('langScreen').style.display = 'none';
+                document.getElementById('questionnaireApp').style.display = 'none';
+                document.getElementById('successScreen').style.display = 'none';
+                document.getElementById('adminDashboard').classList.add('active');
+                document.querySelector('.admin-corner').style.display = 'none';
+                renderDashboard();
+                showToast('Logged in successfully', 'success');
+            } else {
+                showToast(translations[currentLang].loginError, 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            document.getElementById('adminDashboard').classList.remove('active');
+            document.querySelector('.admin-corner').style.display = 'block';
+            resetApp();
+        }
+
+        // ==================== DASHBOARD ====================
+        function renderDashboard() {
+            const today = new Date().toDateString();
+            const total = responses.length;
+            const todayCount = responses.filter(r => new Date(r.timestamp).toDateString() === today).length;
+            const gujCount = responses.filter(r => r.language === 'gu').length;
+            const highRisk = responses.filter(r => {
+                const iciq = (r.iciq_freq || 0) + (r.iciq_amount || 0) + (r.iciq_q3 || 0);
+                const quidStress = (r.quid_s1 || 0) + (r.quid_s2 || 0) + (r.quid_s3 || 0);
+                const quidUrge = (r.quid_u1 || 0) + (r.quid_u2 || 0) + (r.quid_u3 || 0);
+                const qol = (r.qol_1 || 0) + (r.qol_2 || 0) + (r.qol_3 || 0) + (r.qol_4 || 0) + (r.qol_5 || 0);
+                return iciq >= 10 || quidStress >= 9 || quidUrge >= 9 || qol >= 10;
+            }).length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statToday').textContent = todayCount;
+            document.getElementById('statGuj').textContent = gujCount;
+            document.getElementById('statHigh').textContent = highRisk;
+
+            renderTable(responses);
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><i class="fas fa-inbox"></i><h4 id="emptyText">' + translations[currentLang].emptyText + '</h4></td></tr>';
+                return;
+            }
+
+            const reversed = [...data].reverse();
+            tbody.innerHTML = reversed.map(r => {
+                const iciqScore = (r.iciq_freq || 0) + (r.iciq_amount || 0) + (r.iciq_q3 || 0);
+                const quidStress = (r.quid_s1 || 0) + (r.quid_s2 || 0) + (r.quid_s3 || 0);
+                const quidUrge = (r.quid_u1 || 0) + (r.quid_u2 || 0) + (r.quid_u3 || 0);
+                let quidType = '<span class="badge badge-gray">None</span>';
+                if (quidStress >= 6 && quidUrge < 6) quidType = '<span class="badge badge-blue">Stress</span>';
+                else if (quidUrge >= 6 && quidStress < 6) quidType = '<span class="badge badge-green">Urge</span>';
+                else if (quidStress >= 6 && quidUrge >= 6) quidType = '<span class="badge badge-red">Mixed</span>';
+
+                const qolScore = (r.qol_1 || 0) + (r.qol_2 || 0) + (r.qol_3 || 0) + (r.qol_4 || 0) + (r.qol_5 || 0);
+                const dateStr = new Date(r.timestamp).toLocaleDateString();
+                const langBadge = r.language === 'gu' ? '<span class="badge badge-orange">GU</span>' : '<span class="badge badge-blue">EN</span>';
+
+                return `<tr>
+                    <td><strong>${r.pid}</strong></td>
+                    <td>${r.name}</td>
+                    <td>${r.age}</td>
+                    <td>${r.bmi || '-'}</td>
+                    <td><span class="badge ${iciqScore >= 10 ? 'badge-red' : iciqScore >= 5 ? 'badge-orange' : 'badge-green'}">${iciqScore}</span></td>
+                    <td>${quidType}</td>
+                    <td><span class="badge ${qolScore >= 10 ? 'badge-red' : qolScore >= 5 ? 'badge-orange' : 'badge-green'}">${qolScore}</span></td>
+                    <td>${langBadge}</td>
+                    <td>${dateStr}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn view" onclick="viewDetail('${r.id}')" title="View"><i class="fas fa-eye"></i></button>
+                            <button class="action-btn delete" onclick="deleteEntry('${r.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function filterTable() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = responses.filter(r =>
+                (r.name && r.name.toLowerCase().includes(term)) ||
+                (r.pid && r.pid.toLowerCase().includes(term))
+            );
+            renderTable(filtered);
+        }
+
+        function deleteEntry(id) {
+            if (!confirm(translations[currentLang].deleteConfirm)) return;
+            responses = responses.filter(r => r.id !== id);
+            localStorage.setItem('questionnaire_responses', JSON.stringify(responses));
+            renderDashboard();
+            showToast(translations[currentLang].deleted, 'success');
+        }
+
+        function viewDetail(id) {
+            const r = responses.find(x => x.id === id);
+            if (!r) return;
+            const t = translations[currentLang];
+
+            const formatVal = (val, map) => map[val] || val || '-';
+            const formatArray = (arr) => arr && arr.length ? arr.join(', ') : '-';
+
+            const content = `
+                <div class="detail-section">
+                    <h4><i class="fas fa-id-card"></i> ${t.personalInfoTitle}</h4>
+                    <div class="detail-grid">
+                        <div class="detail-item"><div class="label">${t.labelPID}</div><div class="value">${r.pid}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelName}</div><div class="value">${r.name}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelAge}</div><div class="value">${r.age} years</div></div>
+                        <div class="detail-item"><div class="label">${t.labelMarital}</div><div class="value">${formatVal(r.marital, {single:t.single, married:t.married, divorced:t.divorced, widowed:t.widowed})}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelHeight}</div><div class="value">${r.height || '-'} cm</div></div>
+                        <div class="detail-item"><div class="label">${t.labelWeight}</div><div class="value">${r.weight || '-'} kg</div></div>
+                        <div class="detail-item"><div class="label">${t.labelBMI}</div><div class="value">${r.bmi || '-'}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelEducation}</div><div class="value">${formatVal(r.education, {none:t.noFormal, primary:t.primary, secondary:t.secondary, graduate:t.graduate, postgraduate:t.postgraduate})}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelOccupation}</div><div class="value">${r.occupation || '-'}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelDeliveries}</div><div class="value">${r.deliveries || 0}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelDeliveryType}</div><div class="value">${formatVal(r.deliveryType, {normal:t.normal, caesarean:t.caesarean, both:t.both})}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelMenopauseYears}</div><div class="value">${r.menopauseYears || 0} years</div></div>
+                        <div class="detail-item"><div class="label">${t.labelHysterectomy}</div><div class="value">${formatVal(r.hysterectomy, {yes:t.yes, no:t.no})}</div></div>
+                        <div class="detail-item"><div class="label">${t.labelComorbidities}</div><div class="value">${formatArray(r.comorbidities)}</div></div>
+                        <div class="detail-item" style="grid-column: 1 / -1;"><div class="label">${t.labelMedications}</div><div class="value">${r.medications || '-'}</div></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h4><i class="fas fa-clipboard-list"></i> ICIQ-SF Scores</h4>
+                    <div class="detail-grid">
+                        <div class="detail-item"><div class="label">${t.qA1}</div><div class="value">${r.iciq_freq || 0}/5</div></div>
+                        <div class="detail-item"><div class="label">${t.qA2}</div><div class="value">${r.iciq_amount || 0}/3</div></div>
+                        <div class="detail-item"><div class="label">${t.qA3}</div><div class="value">${r.iciq_q3 || 0}/10</div></div>
+                        <div class="detail-item" style="grid-column: 1 / -1;"><div class="label">${t.qA4}</div><div class="value">${formatArray(r.iciq_when)}</div></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h4><i class="fas fa-stethoscope"></i> QUID Scores</h4>
+                    <div class="detail-grid">
+                        <div class="detail-item"><div class="label">${t.qB1}</div><div class="value">${r.quid_s1 || 0}/4</div></div>
+                        <div class="detail-item"><div class="label">${t.qB2}</div><div class="value">${r.quid_s2 || 0}/4</div></div>
+                        <div class="detail-item"><div class="label">${t.qB3}</div><div class="value">${r.quid_s3 || 0}/4</div></div>
+                        <div class="detail-item"><div class="label">${t.qB4}</div><div class="value">${r.quid_u1 || 0}/4</div></div>
+                        <div class="detail-item"><div class="label">${t.qB5}</div><div class="value">${r.quid_u2 || 0}/4</div></div>
+                        <div class="detail-item"><div class="label">${t.qB6}</div><div class="value">${r.quid_u3 || 0}/4</div></div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h4><i class="fas fa-heart"></i> Quality of Life Scores</h4>
+                    <div class="detail-grid">
+                        <div class="detail-item"><div class="label">${t.qC1}</div><div class="value">${r.qol_1 || 0}/3</div></div>
+                        <div class="detail-item"><div class="label">${t.qC2}</div><div class="value">${r.qol_2 || 0}/3</div></div>
+                        <div class="detail-item"><div class="label">${t.qC3}</div><div class="value">${r.qol_3 || 0}/3</div></div>
+                        <div class="detail-item"><div class="label">${t.qC4}</div><div class="value">${r.qol_4 || 0}/3</div></div>
+                        <div class="detail-item"><div class="label">${t.qC5}</div><div class="value">${r.qol_5 || 0}/3</div></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detailContent').innerHTML = content;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function exportData() {
+            if (responses.length === 0) {
+                showToast('No data to export', 'error');
+                return;
+            }
+            const headers = ['ID', 'PID', 'Name', 'Age', 'Marital', 'Height', 'Weight', 'BMI', 'Education', 'Occupation', 'Deliveries', 'DeliveryType', 'MenopauseYears', 'Hysterectomy', 'Comorbidities', 'Medications', 'ICIQ_Freq', 'ICIQ_Amount', 'ICIQ_Q3', 'ICIQ_When', 'QUID_S1', 'QUID_S2', 'QUID_S3', 'QUID_U1', 'QUID_U2', 'QUID_U3', 'QOL_1', 'QOL_2', 'QOL_3', 'QOL_4', 'QOL_5', 'Language', 'Timestamp'];
+            const rows = responses.map(r => [
+                r.id, r.pid, r.name, r.age, r.marital, r.height, r.weight, r.bmi, r.education, r.occupation,
+                r.deliveries, r.deliveryType, r.menopauseYears, r.hysterectomy,
+                (r.comorbidities || []).join(';'), r.medications,
+                r.iciq_freq, r.iciq_amount, r.iciq_q3, (r.iciq_when || []).join(';'),
+                r.quid_s1, r.quid_s2, r.quid_s3, r.quid_u1, r.quid_u2, r.quid_u3,
+                r.qol_1, r.qol_2, r.qol_3, r.qol_4, r.qol_5,
+                r.language, r.timestamp
+            ]);
+
+            let csv = headers.join(',') + '\n';
+            rows.forEach(row => {
+                csv += row.map(cell => '"' + (cell || '').toString().replace(/"/g, '""') + '"').join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'questionnaire_data_' + new Date().toISOString().slice(0, 10) + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(translations[currentLang].exported, 'success');
+        }
+
+        // ==================== TOAST ====================
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ==================== KEYBOARD SHORTCUTS ====================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAdminLogin();
+                closeDetailModal();
+            }
+            if (e.key === 'Enter' && document.getElementById('adminLoginModal').classList.contains('active')) {
+                loginAdmin();
+            }
+        });
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Initialize
+        applyTranslations();
+    </script>
+</body>
+</html>
